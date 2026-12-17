@@ -1,0 +1,192 @@
+{
+  "name": "Past Light — ClinicalTrials.gov Biotech High-Priority Catalyst Alert",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 8,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "pl-ct-schedule",
+      "name": "Daily Biotech Catalyst Check",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/zhengheee~clinicaltrials-biotech-diff/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_API_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"industryOnly\": true,\n  \"phases\": [\"PHASE2\", \"PHASE3\"],\n  \"onlyCatalystSignals\": true,\n  \"updatedSinceDays\": 2,\n  \"maxItems\": 50\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "pl-ct-apify",
+      "name": "Run Apify ClinicalTrials Biotech Diff",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "signal-priority-is-high",
+              "leftValue": "={{ $json.signal_priority }}",
+              "rightValue": "HIGH",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "pl-ct-if",
+      "name": "High Priority Catalyst?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        740,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const r = $json;\nconst phases = Array.isArray(r.phases) && r.phases.length > 0 ? r.phases.join('/') : 'NA';\nconst signals = Array.isArray(r.catalyst_signals) ? r.catalyst_signals.join(', ') : '';\nconst conds = Array.isArray(r.conditions) && r.conditions.length > 0 ? r.conditions.slice(0, 3).join('; ') : 'n/a';\nconst intrs = Array.isArray(r.interventions) && r.interventions.length > 0 ? r.interventions.slice(0, 3).join('; ') : 'n/a';\nconst readout = r.primary_completion_date ? `${r.primary_completion_date}${typeof r.days_to_primary_completion === 'number' ? ` (${r.days_to_primary_completion}d)` : ''}` : 'n/a';\nconst lines = [\n  `[BIOTECH CATALYST] [${r.signal_priority}] ${r.nct_id} — ${r.lead_sponsor || 'Unknown Sponsor'}`,\n  `Title: ${r.brief_title || ''}`,\n  `Phase: ${phases} | Status: ${r.overall_status || ''} | Enrollment: ${r.enrollment_count ?? 'n/a'} (${r.location_count ?? 0} sites)`,\n  `Conditions: ${conds}`,\n  `Interventions: ${intrs}`,\n  `Primary Completion: ${readout} | Updated: ${r.last_update_post_date || ''}`,\n  r.why_stopped ? `Why Stopped: ${r.why_stopped}` : `Signals: ${signals}`,\n  `SHA-256: ${r.snapshot_sha256 || ''}`,\n  `Study: ${r.study_url || ''}`\n];\nreturn {\n  json: {\n    nct_id: r.nct_id,\n    signal_priority: r.signal_priority,\n    overall_status: r.overall_status,\n    phases: r.phases || [],\n    lead_sponsor: r.lead_sponsor,\n    sponsor_class: r.sponsor_class,\n    brief_title: r.brief_title,\n    conditions: r.conditions || [],\n    interventions: r.interventions || [],\n    enrollment_count: r.enrollment_count,\n    location_count: r.location_count,\n    primary_completion_date: r.primary_completion_date,\n    days_to_primary_completion: r.days_to_primary_completion,\n    why_stopped: r.why_stopped,\n    catalyst_signals: r.catalyst_signals || [],\n    last_update_post_date: r.last_update_post_date,\n    snapshot_sha256: r.snapshot_sha256,\n    study_url: r.study_url,\n    alert_text: lines.join('\\n')\n  }\n};"
+      },
+      "id": "pl-ct-format",
+      "name": "Format Biotech Catalyst Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        980,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ALERT_WEBHOOK_URL }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.alert_text, nct_id: $json.nct_id, signal_priority: $json.signal_priority, overall_status: $json.overall_status, phases: $json.phases, lead_sponsor: $json.lead_sponsor, brief_title: $json.brief_title, conditions: $json.conditions, interventions: $json.interventions, enrollment_count: $json.enrollment_count, location_count: $json.location_count, primary_completion_date: $json.primary_completion_date, days_to_primary_completion: $json.days_to_primary_completion, why_stopped: $json.why_stopped, catalyst_signals: $json.catalyst_signals, last_update_post_date: $json.last_update_post_date, snapshot_sha256: $json.snapshot_sha256, study_url: $json.study_url }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "pl-ct-webhook",
+      "name": "Push Slack / Webhook Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1220,
+        240
+      ]
+    }
+  ],
+  "connections": {
+    "Daily Biotech Catalyst Check": {
+      "main": [
+        [
+          {
+            "node": "Run Apify ClinicalTrials Biotech Diff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Apify ClinicalTrials Biotech Diff": {
+      "main": [
+        [
+          {
+            "node": "High Priority Catalyst?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "High Priority Catalyst?": {
+      "main": [
+        [
+          {
+            "node": "Format Biotech Catalyst Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Format Biotech Catalyst Alert": {
+      "main": [
+        [
+          {
+            "node": "Push Slack / Webhook Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

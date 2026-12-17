@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile fetch_trials.py
+        run: python -m py_compile fetch_trials.py
+      - name: Check CLI help
+        run: python fetch_trials.py --help
+      - name: Validate n8n workflow JSON
+        run: |
+          python - <<'PY'
+          import json
+          with open("n8n-biotech-catalyst-alert.json", encoding="utf-8") as fh:
+              data = json.load(fh)
+          nodes = data.get("nodes")
+          assert isinstance(nodes, list) and len(nodes) == 5
+          assert isinstance(data.get("connections"), dict)
+          raw = json.dumps(data)
+          assert "zhengheee~clinicaltrials-biotech-diff/run-sync-get-dataset-items" in raw
+          assert "HIGH" in raw
+          code_nodes = [n for n in nodes if n.get("type") == "n8n-nodes-base.code"]
+          assert len(code_nodes) == 1
+          js_code = code_nodes[0]["parameters"]["jsCode"]
+          assert "/*" not in js_code and "*/" not in js_code
+          for line in js_code.splitlines():
+              assert not line.lstrip().startswith("//")
+          PY
+      - name: Verify CLI options and module import
+        run: |
+          python - <<'PY'
+          import ast
+          import importlib
+          import subprocess
+          import sys
+          import tokenize
+
+          with open("fetch_trials.py", "rb") as fh:
+              for tok in tokenize.tokenize(fh.readline):
+                  assert tok.type != tokenize.COMMENT, f"Comment found on line {tok.start[0]}"
+          tree = ast.parse(open("fetch_trials.py", encoding="utf-8").read())
+          for node in ast.walk(tree):
+              if isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                  assert ast.get_docstring(node) is None
+
+          mod = importlib.import_module("fetch_trials")
+          assert callable(getattr(mod, "main", None))
+          proc = subprocess.run([sys.executable, "fetch_trials.py", "--help"], capture_output=True, text=True)
+          assert proc.returncode == 0
+          for flag in ("--days", "--condition", "--limit", "--json"):
+              assert flag in proc.stdout
+          PY
