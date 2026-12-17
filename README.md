@@ -1,6 +1,13 @@
 # ClinicalTrials.gov Biotech & Pharma Catalyst Starter (CLI + n8n)
 
+[![CI](https://github.com/PastLiiight/clinicaltrials-biotech-n8n-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/PastLiiight/clinicaltrials-biotech-n8n-starter/actions/workflows/ci.yml)
+[![Daily Biotech Catalyst Snapshot](https://github.com/PastLiiight/clinicaltrials-biotech-n8n-starter/actions/workflows/daily-snapshot.yml/badge.svg)](https://github.com/PastLiiight/clinicaltrials-biotech-n8n-starter/actions/workflows/daily-snapshot.yml)
+
 Zero-dependency Python 3 CLI and ready-to-import 5-node n8n workflow template for monitoring U.S. **ClinicalTrials.gov v2** Phase 2/3 commercial pharma and biotech catalysts, trial completions, upcoming primary-completion readouts, clinical results postings, and trial terminations (`why_stopped`).
+
+- **Browse today's live 15-study Phase 2/3 biotech catalyst table:** [LIVE-BIOTECH-CATALYSTS.md](./LIVE-BIOTECH-CATALYSTS.md) *(auto-refreshed daily via GitHub Actions)*
+- **Run hosted on Apify Store:** [ClinicalTrials.gov Biotech & Pharma Trial Diff Monitor](https://apify.com/zhengheee/clinicaltrials-biotech-diff)
+- **Need custom biotech + SEC/FDA catalyst briefings ($199/mo)?** [Request a watchlist at pastlight.dev](https://pastlight.dev/)
 
 ## What Is Included
 - **`fetch_trials.py`**: Pure Python 3 standard-library CLI (zero `pip install` needed) querying the official `https://clinicaltrials.gov/api/v2/studies` API with `INDUSTRY` Phase 2/3 defaults, catalyst signal tagging (`TRIAL_HALTED`, `PHASE3_LATE_STAGE`, `UPCOMING_READOUT_90D`, `RESULTS_RECENTLY_POSTED`, `LARGE_ENROLLMENT`), `HIGH` / `MEDIUM` / `LOW` priority scoring, and day-stable `snapshot_sha256` fingerprints.
