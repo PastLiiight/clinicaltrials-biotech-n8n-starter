@@ -1,60 +1,381 @@
 {
-  "name": "Past Light — ClinicalTrials.gov Biotech High-Priority Catalyst Alert",
+  "name": "ClinicalTrials.gov v2 Biotech Catalyst Monitor Pro (Apify + Phase 3 Alerts + Research Ledger)",
   "nodes": [
+    {
+      "parameters": {
+        "content": "## Overview & Architecture\n\nProduction-grade biotech clinical trial monitor tracking **ClinicalTrials.gov v2** status shifts, halts, primary-endpoint updates, and Phase 2/3 readouts via the **Past Light Apify Actor (`zhengheee/clinicaltrials-biotech-diff`)**.\n\n**Pipeline:**\n1. **Dual Entry:** Weekday 11:00 UTC schedule (pre-US biotech open) + 1-click Manual Test trigger.\n2. **Centralized Config:** Single `Workflow Config` node for therapeutic keywords (GLP-1, ADC, CRISPR, bispecific), phases, sponsor filter, and readout horizon.\n3. **Deduplication & Catalyst Triage:** Composite `nct_id + status + snapshot_sha256` dedup and 3-tier classification (`CRITICAL`, `NOTABLE`, `NO_CHANGE`).\n4. **Multi-Channel Fan-Out:** Parallel Slack Block Kit + Discord (`<=2000` char compliant) alerts, Google Sheets research ledger, quiet archival, and Error Trigger safety.",
+        "height": 300,
+        "width": 520,
+        "color": 5
+      },
+      "id": "ct-note-overview",
+      "name": "Overview & Architecture",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-1240, -240]
+    },
+    {
+      "parameters": {
+        "content": "## Setup 3-Step Guide\n\n1. **Connect Apify Actor:** In `Fetch Apify Clinical Trials`, attach an **HTTP Header Auth** credential (`Name: Authorization`, `Value: Bearer <YOUR_APIFY_TOKEN>`).\n2. **Connect Alert & Ledger Channels:** Attach your **Slack OAuth2** credential in `Send Slack Catalyst Alert`, attach **Google Sheets OAuth2** in `Append Biotech Catalyst Ledger`, and set env vars `DISCORD_WEBHOOK_URL`, `ERROR_WEBHOOK_URL`, `SLACK_CHANNEL_ID`, and `BIOTECH_LEDGER_SHEET_ID`.\n3. **Test Live:** Click **Manual Test Run** to verify ClinicalTrials.gov v2 fetching, Phase 3 triage, and ledger writes before activating the schedule.",
+        "height": 260,
+        "width": 520,
+        "color": 4
+      },
+      "id": "ct-note-setup",
+      "name": "Setup 3-Step Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-680, -240]
+    },
+    {
+      "parameters": {
+        "content": "## Catalyst Classification Rules\n\n- **`CRITICAL`**: Any **Phase 3** trial that is `TERMINATED`, `SUSPENDED`, `WITHDRAWN`, `COMPLETED`, posts clinical results, flags a primary-endpoint/outcome change, or approaches readout within `readout_critical_days` (default `90` days).\n- **`NOTABLE`**: Active **Phase 1 / Phase 2** trial progress updates, enrollment milestones, or recruiting Phase 3 trials without a halt/readout trigger.\n- **`NO_CHANGE`**: Routine metadata refreshes or non-interventional/NA updates archived quietly.",
+        "height": 260,
+        "width": 480,
+        "color": 3
+      },
+      "id": "ct-note-rules",
+      "name": "Catalyst Classification Rules",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-120, -240]
+    },
+    {
+      "parameters": {
+        "content": "## Routing, Research Ledger & Error Safety\n\n- **CRITICAL Branch**: Parallel fan-out to **Slack Block Kit** and **Discord** (strictly truncated `<=2000` chars) + logged to **Google Sheets**.\n- **NOTABLE Branch**: Aggregated into a concise daily biotech research digest (`Format Notable Trial Digest`) + logged to **Google Sheets**.\n- **NO_CHANGE Branch**: Quietly recorded in `Archive Routine Updates` to keep analyst channels noise-free.\n- **Error Trigger**: Captures runtime or upstream API failures and posts an incident alert to `ERROR_WEBHOOK_URL`.",
+        "height": 260,
+        "width": 560,
+        "color": 6
+      },
+      "id": "ct-note-routing",
+      "name": "Routing & Archival",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [400, -240]
+    },
     {
       "parameters": {
         "rule": {
           "interval": [
             {
-              "field": "days",
-              "daysInterval": 1,
-              "triggerAtHour": 8,
-              "triggerAtMinute": 0
+              "field": "cronExpression",
+              "expression": "0 11 * * 1-5"
             }
           ]
         }
       },
-      "id": "pl-ct-schedule",
-      "name": "Daily Biotech Catalyst Check",
+      "id": "ct-node-schedule",
+      "name": "Weekday UTC Schedule",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [
-        240,
-        300
-      ]
+      "position": [-1200, 140]
+    },
+    {
+      "parameters": {},
+      "id": "ct-node-manual",
+      "name": "Manual Test Run",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [-1200, 360]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ct-cfg-query",
+              "name": "query",
+              "value": "GLP-1 OR ADC OR bispecific OR CRISPR",
+              "type": "string"
+            },
+            {
+              "id": "ct-cfg-condition",
+              "name": "condition",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "ct-cfg-intervention",
+              "name": "intervention",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "ct-cfg-sponsor",
+              "name": "sponsor",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "ct-cfg-phases",
+              "name": "phases_csv",
+              "value": "PHASE1,PHASE2,PHASE3",
+              "type": "string"
+            },
+            {
+              "id": "ct-cfg-industry",
+              "name": "industry_only",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "ct-cfg-catalysts-only",
+              "name": "only_catalyst_signals",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "ct-cfg-days",
+              "name": "updated_since_days",
+              "value": 7,
+              "type": "number"
+            },
+            {
+              "id": "ct-cfg-readout-days",
+              "name": "readout_critical_days",
+              "value": 90,
+              "type": "number"
+            },
+            {
+              "id": "ct-cfg-max-items",
+              "name": "max_items",
+              "value": 60,
+              "type": "number"
+            },
+            {
+              "id": "ct-cfg-enable-sheets",
+              "name": "enable_sheets",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "ct-cfg-slack-channel",
+              "name": "slack_channel_id",
+              "value": "={{ $env.SLACK_CHANNEL_ID || '#biotech-catalysts' }}",
+              "type": "string"
+            },
+            {
+              "id": "ct-cfg-discord-url",
+              "name": "discord_webhook_url",
+              "value": "={{ $env.DISCORD_WEBHOOK_URL || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "ct-cfg-sheet-id",
+              "name": "sheet_document_id",
+              "value": "={{ $env.BIOTECH_LEDGER_SHEET_ID || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ct-node-config",
+      "name": "Workflow Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [-920, 250]
     },
     {
       "parameters": {
         "method": "POST",
         "url": "https://api.apify.com/v2/acts/zhengheee~clinicaltrials-biotech-diff/run-sync-get-dataset-items",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: String($json.query || '').trim(), condition: String($json.condition || '').trim(), intervention: String($json.intervention || '').trim(), sponsor: String($json.sponsor || '').trim(), phases: String($json.phases_csv || '').split(',').map((p) => p.trim().toUpperCase()).filter(Boolean), industryOnly: Boolean($json.industry_only), onlyCatalystSignals: Boolean($json.only_catalyst_signals), updatedSinceDays: ($json.updated_since_days !== null && $json.updated_since_days !== undefined && Number.isFinite(Number($json.updated_since_days))) ? Number($json.updated_since_days) : 7, maxItems: ($json.max_items !== null && $json.max_items !== undefined && Number.isFinite(Number($json.max_items))) ? Number($json.max_items) : 60 }) }}",
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "ct-node-apify",
+      "name": "Fetch Apify Clinical Trials",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-640, 250],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "apify-header-auth-placeholder",
+          "name": "Apify API Token (Header Auth)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "function toFinite(raw) {\n  if (raw === null || raw === undefined || raw === '') return null;\n  const n = Number(raw);\n  return Number.isFinite(n) ? n : null;\n}\n\nfunction fnv1aHex(str) {\n  let h = 2166136261;\n  for (let i = 0; i < str.length; i++) {\n    h ^= str.charCodeAt(i);\n    h = Math.imul(h, 16777619);\n  }\n  return (h >>> 0).toString(16).padStart(8, '0');\n}\n\nlet cfg = {};\ntry {\n  cfg = $('Workflow Config').first().json || {};\n} catch {\n  cfg = {};\n}\n\nconst readoutRaw = toFinite(cfg.readout_critical_days);\nconst readoutCriticalDays = readoutRaw !== null ? readoutRaw : 90;\nconst haltedStatuses = new Set(['TERMINATED', 'SUSPENDED', 'WITHDRAWN']);\nconst endpointSignalRe = /(primary_outcome|primary_endpoint|endpoint_change|outcome_change|primary_completion_shifted|results_posted)/i;\n\nconst rawItems = $input.all();\nconst seen = new Set();\nconst out = [];\n\nfor (const item of rawItems) {\n  const row = item && item.json ? item.json : null;\n  if (!row || typeof row !== 'object') continue;\n\n  const nctId = String(row.nct_id || '').trim().toUpperCase();\n  if (!nctId) continue;\n\n  const status = String(row.overall_status || 'UNKNOWN').trim().toUpperCase();\n  const phasesArr = Array.isArray(row.phases)\n    ? row.phases.map((p) => String(p).trim().toUpperCase()).filter(Boolean)\n    : [];\n  const sponsor = String(row.lead_sponsor || 'Unknown Sponsor').trim();\n  const sponsorClass = String(row.sponsor_class || 'UNKNOWN').trim().toUpperCase();\n  const title = String(row.brief_title || row.official_title || nctId).trim();\n  const whyStopped = String(row.why_stopped || '').trim();\n  const conditions = Array.isArray(row.conditions) ? row.conditions.map((c) => String(c).trim()).filter(Boolean) : [];\n  const interventions = Array.isArray(row.interventions) ? row.interventions.map((v) => String(v).trim()).filter(Boolean) : [];\n  const outcomes = Array.isArray(row.primary_outcome_measures) ? row.primary_outcome_measures.map((o) => String(o).trim()).filter(Boolean) : [];\n  const signals = Array.isArray(row.catalyst_signals) ? row.catalyst_signals.map((s) => String(s).trim()).filter(Boolean) : [];\n  const enrollment = toFinite(row.enrollment_count);\n  const daysToReadout = toFinite(row.days_to_primary_completion);\n  const primaryComp = String(row.primary_completion_date || 'N/A').trim();\n  const updatedDate = String(row.last_update_post_date || new Date().toISOString().slice(0, 10)).trim();\n  const hasResults = Boolean(row.has_results);\n  const studyUrl = String(row.study_url || `https://clinicaltrials.gov/study/${nctId}`).trim();\n  const snapHash = String(row.snapshot_sha256 || '').trim() || fnv1aHex(`${nctId}|${status}|${updatedDate}|${whyStopped}`);\n\n  const dedupeKey = `${nctId}::${status}::${snapHash}`;\n  if (seen.has(dedupeKey)) continue;\n  seen.add(dedupeKey);\n\n  const isPhase3 = phasesArr.some((p) => p === 'PHASE3' || p === 'PHASE 3' || p === 'PHASE2/PHASE3');\n  const isPhase12 = phasesArr.some((p) => p === 'PHASE1' || p === 'PHASE2' || p === 'EARLY_PHASE1' || p === 'PHASE 1' || p === 'PHASE 2');\n  const isHalted = haltedStatuses.has(status);\n  const isCompleted = status === 'COMPLETED';\n  const endpointChanged = Boolean(row.primary_outcome_changed) || signals.some((s) => endpointSignalRe.test(s));\n  const imminentReadout = daysToReadout !== null && daysToReadout >= 0 && daysToReadout <= readoutCriticalDays;\n\n  let severityTier = 'NO_CHANGE';\n  let severityReason = 'Routine registry metadata refresh archived quietly';\n\n  if (isPhase3 && (isHalted || isCompleted || hasResults || endpointChanged || imminentReadout)) {\n    const reasons = [];\n    if (isHalted) reasons.push(`Phase 3 ${status}${whyStopped ? ` (${whyStopped.slice(0, 120)})` : ''}`);\n    if (isCompleted) reasons.push('Phase 3 trial COMPLETED');\n    if (hasResults) reasons.push('Phase 3 clinical results posted');\n    if (endpointChanged) reasons.push('Primary endpoint / outcome update flagged');\n    if (imminentReadout && !isCompleted && !isHalted) reasons.push(`Phase 3 primary readout in ${daysToReadout} days`);\n    severityTier = 'CRITICAL';\n    severityReason = reasons.join('; ');\n  } else if (isPhase12 || isPhase3 || isHalted || hasResults || signals.length > 0) {\n    severityTier = 'NOTABLE';\n    const phaseLabel = phasesArr.join('/') || 'Clinical';\n    severityReason = isHalted\n      ? `${phaseLabel} trial ${status}`\n      : `${phaseLabel} trial update (${status})`;\n  }\n\n  out.push({\n    json: {\n      updated_date: updatedDate,\n      nct_id: nctId,\n      lead_sponsor: sponsor,\n      sponsor_class: sponsorClass,\n      phases_text: phasesArr.join(', ') || 'NA',\n      overall_status: status,\n      brief_title: title,\n      conditions_text: conditions.slice(0, 3).join('; ') || 'N/A',\n      interventions_text: interventions.slice(0, 3).join('; ') || 'N/A',\n      primary_outcome_text: outcomes.slice(0, 2).join('; ') || 'N/A',\n      enrollment_text: enrollment !== null ? String(enrollment) : 'N/A',\n      primary_completion_date: primaryComp,\n      days_to_readout_text: daysToReadout !== null ? `${daysToReadout}d` : 'N/A',\n      why_stopped: whyStopped || 'None',\n      catalyst_signals_text: signals.join(', ') || 'None',\n      has_results: hasResults,\n      severity_tier: severityTier,\n      severity_reason: severityReason,\n      study_url: studyUrl,\n      snapshot_sha256: snapHash,\n      dedupe_key: dedupeKey\n    }\n  });\n}\n\nreturn out;"
+      },
+      "id": "ct-node-dedup-classify",
+      "name": "Deduplicate & Classify Catalysts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-360, 250]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
             {
-              "name": "Authorization",
-              "value": "=Bearer {{ $env.APIFY_API_TOKEN }}"
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ct-cond-critical",
+                    "leftValue": "={{ $json.severity_tier }}",
+                    "rightValue": "CRITICAL",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "CRITICAL"
             },
             {
-              "name": "Content-Type",
-              "value": "application/json"
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ct-cond-notable",
+                    "leftValue": "={{ $json.severity_tier }}",
+                    "rightValue": "NOTABLE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "NOTABLE"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ct-cond-nochange",
+                    "leftValue": "={{ $json.severity_tier }}",
+                    "rightValue": "NO_CHANGE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "NO_CHANGE"
             }
           ]
         },
+        "options": {}
+      },
+      "id": "ct-node-switch",
+      "name": "Route by Catalyst Tier",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [-60, 250]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst out = [];\n\nfor (const item of items) {\n  const d = item.json || {};\n  const nct = String(d.nct_id || 'NCT00000000');\n  const sponsor = String(d.lead_sponsor || 'Unknown Sponsor');\n  const phases = String(d.phases_text || 'PHASE3');\n  const status = String(d.overall_status || 'UNKNOWN');\n  const title = String(d.brief_title || '').slice(0, 220);\n  const conds = String(d.conditions_text || 'N/A').slice(0, 180);\n  const drugs = String(d.interventions_text || 'N/A').slice(0, 180);\n  const enroll = String(d.enrollment_text || 'N/A');\n  const pcd = String(d.primary_completion_date || 'N/A');\n  const reason = String(d.severity_reason || 'Phase 3 catalyst event');\n  const stopped = String(d.why_stopped || 'None').slice(0, 260);\n  const url = String(d.study_url || 'https://apify.com/zhengheee/clinicaltrials-biotech-diff');\n  const updated = String(d.updated_date || '');\n\n  const slackBlocksPayload = {\n    blocks: [\n      {\n        type: 'header',\n        text: {\n          type: 'plain_text',\n          text: `CRITICAL Biotech Catalyst: ${nct} (${status})`.slice(0, 140)\n        }\n      },\n      {\n        type: 'section',\n        fields: [\n          { type: 'mrkdwn', text: `*Lead Sponsor:*\\n${sponsor}` },\n          { type: 'mrkdwn', text: `*Phase / Status:*\\n${phases} — ${status}` },\n          { type: 'mrkdwn', text: `*Condition / Drug:*\\n${conds} | ${drugs}` },\n          { type: 'mrkdwn', text: `*Enrollment / Readout:*\\n${enroll} pts | PCD: ${pcd}` }\n        ]\n      },\n      {\n        type: 'section',\n        text: {\n          type: 'mrkdwn',\n          text: `*Catalyst:* ${reason}\\n*Study:* ${title}\\n*Why Stopped:* ${stopped}`\n        }\n      },\n      {\n        type: 'context',\n        elements: [\n          {\n            type: 'mrkdwn',\n            text: `Updated: ${updated} | <${url}|ClinicalTrials.gov Record>`\n          }\n        ]\n      }\n    ]\n  };\n\n  const rawDiscord = [\n    `**[CRITICAL BIOTECH CATALYST] ${nct} — ${sponsor}**`,\n    `Phase / Status: ${phases} | ${status}`,\n    `Condition / Drug: ${conds} | ${drugs}`,\n    `Enrollment / Readout: ${enroll} | PCD: ${pcd}`,\n    `Catalyst: ${reason}`,\n    `Why Stopped: ${stopped}`,\n    `Study: ${title}`,\n    `Updated ${updated}: ${url}`\n  ].join('\\n');\n\n  const discordContent = rawDiscord.length > 1950\n    ? `${rawDiscord.slice(0, 1940)}...(truncated)`\n    : rawDiscord;\n\n  out.push({\n    json: {\n      ...d,\n      slack_blocks_payload: slackBlocksPayload,\n      webhook_payload: {\n        content: discordContent\n      }\n    }\n  });\n}\n\nreturn out;"
+      },
+      "id": "ct-node-build-alerts",
+      "name": "Build Critical Catalyst Alerts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [240, 60]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Workflow Config').first().json.slack_channel_id }}",
+          "mode": "id"
+        },
+        "messageType": "block",
+        "blocksUi": "={{ JSON.stringify($json.slack_blocks_payload) }}",
+        "text": "={{ 'CRITICAL Biotech Catalyst ' + $json.nct_id + ' (' + $json.lead_sponsor + '): ' + $json.severity_reason }}",
+        "otherOptions": {}
+      },
+      "id": "ct-node-send-slack",
+      "name": "Send Slack Catalyst Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [560, -10],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "slack-oauth-placeholder",
+          "name": "Slack Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Workflow Config').first().json.discord_webhook_url }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"industryOnly\": true,\n  \"phases\": [\"PHASE2\", \"PHASE3\"],\n  \"onlyCatalystSignals\": true,\n  \"updatedSinceDays\": 2,\n  \"maxItems\": 50\n}",
+        "jsonBody": "={{ JSON.stringify($json.webhook_payload) }}",
         "options": {
-          "timeout": 120000
+          "timeout": 15000
         }
       },
-      "id": "pl-ct-apify",
-      "name": "Run Apify ClinicalTrials Biotech Diff",
+      "id": "ct-node-send-discord",
+      "name": "Send Discord Catalyst Alert",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [
-        480,
-        300
-      ]
+      "position": [560, 150],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nif (items.length === 0) return [];\n\nconst lines = items.map((item) => {\n  const d = item.json || {};\n  return `- [${d.nct_id}] ${d.lead_sponsor} (${d.phases_text} · ${d.overall_status}) | ${d.interventions_text} | ${d.study_url}`;\n});\n\nconst digestText = [\n  `Notable Biotech Trial Updates (${items.length}) — ${new Date().toISOString().slice(0, 10)} UTC`,\n  ...lines\n].join('\\n');\n\nreturn [\n  {\n    json: {\n      severity_tier: 'NOTABLE',\n      notable_count: items.length,\n      nct_ids: items.map((i) => i.json.nct_id),\n      digest_text: digestText.slice(0, 1950),\n      generated_at_utc: new Date().toISOString()\n    }\n  }\n];"
+      },
+      "id": "ct-node-notable-digest",
+      "name": "Format Notable Trial Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [240, 300]
     },
     {
       "parameters": {
@@ -67,12 +388,21 @@
           },
           "conditions": [
             {
-              "id": "signal-priority-is-high",
-              "leftValue": "={{ $json.signal_priority }}",
-              "rightValue": "HIGH",
+              "id": "ct-cond-sheets-on",
+              "leftValue": "={{ Boolean($('Workflow Config').first().json.enable_sheets) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "ct-cond-sheet-id",
+              "leftValue": "={{ String($('Workflow Config').first().json.sheet_document_id || '').trim() }}",
+              "rightValue": "",
               "operator": {
                 "type": "string",
-                "operation": "equals"
+                "operation": "notEquals"
               }
             }
           ],
@@ -80,87 +410,234 @@
         },
         "options": {}
       },
-      "id": "pl-ct-if",
-      "name": "High Priority Catalyst?",
+      "id": "ct-node-check-ledger",
+      "name": "Check Ledger Toggle",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
-      "position": [
-        740,
-        300
-      ]
+      "position": [240, 480]
     },
     {
       "parameters": {
-        "mode": "runOnceForEachItem",
-        "jsCode": "const r = $json;\nconst phases = Array.isArray(r.phases) && r.phases.length > 0 ? r.phases.join('/') : 'NA';\nconst signals = Array.isArray(r.catalyst_signals) ? r.catalyst_signals.join(', ') : '';\nconst conds = Array.isArray(r.conditions) && r.conditions.length > 0 ? r.conditions.slice(0, 3).join('; ') : 'n/a';\nconst intrs = Array.isArray(r.interventions) && r.interventions.length > 0 ? r.interventions.slice(0, 3).join('; ') : 'n/a';\nconst readout = r.primary_completion_date ? `${r.primary_completion_date}${typeof r.days_to_primary_completion === 'number' ? ` (${r.days_to_primary_completion}d)` : ''}` : 'n/a';\nconst lines = [\n  `[BIOTECH CATALYST] [${r.signal_priority}] ${r.nct_id} — ${r.lead_sponsor || 'Unknown Sponsor'}`,\n  `Title: ${r.brief_title || ''}`,\n  `Phase: ${phases} | Status: ${r.overall_status || ''} | Enrollment: ${r.enrollment_count ?? 'n/a'} (${r.location_count ?? 0} sites)`,\n  `Conditions: ${conds}`,\n  `Interventions: ${intrs}`,\n  `Primary Completion: ${readout} | Updated: ${r.last_update_post_date || ''}`,\n  r.why_stopped ? `Why Stopped: ${r.why_stopped}` : `Signals: ${signals}`,\n  `SHA-256: ${r.snapshot_sha256 || ''}`,\n  `Study: ${r.study_url || ''}`\n];\nreturn {\n  json: {\n    nct_id: r.nct_id,\n    signal_priority: r.signal_priority,\n    overall_status: r.overall_status,\n    phases: r.phases || [],\n    lead_sponsor: r.lead_sponsor,\n    sponsor_class: r.sponsor_class,\n    brief_title: r.brief_title,\n    conditions: r.conditions || [],\n    interventions: r.interventions || [],\n    enrollment_count: r.enrollment_count,\n    location_count: r.location_count,\n    primary_completion_date: r.primary_completion_date,\n    days_to_primary_completion: r.days_to_primary_completion,\n    why_stopped: r.why_stopped,\n    catalyst_signals: r.catalyst_signals || [],\n    last_update_post_date: r.last_update_post_date,\n    snapshot_sha256: r.snapshot_sha256,\n    study_url: r.study_url,\n    alert_text: lines.join('\\n')\n  }\n};"
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Workflow Config').first().json.sheet_document_id }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "BiotechCatalystLedger",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "updated_date": "={{ $json.updated_date }}",
+            "nct_id": "={{ $json.nct_id }}",
+            "lead_sponsor": "={{ $json.lead_sponsor }}",
+            "phases": "={{ $json.phases_text }}",
+            "overall_status": "={{ $json.overall_status }}",
+            "conditions": "={{ $json.conditions_text }}",
+            "interventions": "={{ $json.interventions_text }}",
+            "enrollment": "={{ $json.enrollment_text }}",
+            "primary_completion_date": "={{ $json.primary_completion_date }}",
+            "severity": "={{ $json.severity_tier }}",
+            "catalyst_reason": "={{ $json.severity_reason }}",
+            "study_url": "={{ $json.study_url }}",
+            "snapshot_sha256": "={{ $json.snapshot_sha256 }}"
+          }
+        },
+        "options": {}
       },
-      "id": "pl-ct-format",
-      "name": "Format Biotech Catalyst Alert",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        980,
-        240
-      ]
+      "id": "ct-node-append-ledger",
+      "name": "Append Biotech Catalyst Ledger",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [560, 460],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "google-sheets-oauth-placeholder",
+          "name": "Google Sheets Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ct-arc-status",
+              "name": "archive_status",
+              "value": "ROUTINE_TRIAL_ARCHIVED",
+              "type": "string"
+            },
+            {
+              "id": "ct-arc-nct",
+              "name": "nct_id",
+              "value": "={{ $json.nct_id }}",
+              "type": "string"
+            },
+            {
+              "id": "ct-arc-status-val",
+              "name": "overall_status",
+              "value": "={{ $json.overall_status }}",
+              "type": "string"
+            },
+            {
+              "id": "ct-arc-hash",
+              "name": "snapshot_sha256",
+              "value": "={{ $json.snapshot_sha256 }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ct-node-archive",
+      "name": "Archive Routine Updates",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [240, 680]
+    },
+    {
+      "parameters": {},
+      "id": "ct-node-error-trigger",
+      "name": "Workflow Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [-640, 660]
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $env.ALERT_WEBHOOK_URL }}",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            }
-          ]
-        },
+        "url": "={{ $env.ERROR_WEBHOOK_URL || $env.DISCORD_WEBHOOK_URL || '' }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ text: $json.alert_text, nct_id: $json.nct_id, signal_priority: $json.signal_priority, overall_status: $json.overall_status, phases: $json.phases, lead_sponsor: $json.lead_sponsor, brief_title: $json.brief_title, conditions: $json.conditions, interventions: $json.interventions, enrollment_count: $json.enrollment_count, location_count: $json.location_count, primary_completion_date: $json.primary_completion_date, days_to_primary_completion: $json.days_to_primary_completion, why_stopped: $json.why_stopped, catalyst_signals: $json.catalyst_signals, last_update_post_date: $json.last_update_post_date, snapshot_sha256: $json.snapshot_sha256, study_url: $json.study_url }) }}",
+        "jsonBody": "={{ (() => { const target = String($env.ERROR_WEBHOOK_URL || $env.DISCORD_WEBHOOK_URL || '').toLowerCase(); const isDiscord = target.includes('discord'); const msg = ('[Workflow Failure] ' + ($json.workflow && $json.workflow.name ? $json.workflow.name : 'Biotech Catalyst Monitor') + ' failed at node ' + ($json.execution && $json.execution.lastNodeExecuted ? $json.execution.lastNodeExecuted : 'unknown') + ': ' + ($json.execution && $json.execution.error && $json.execution.error.message ? $json.execution.error.message : 'Unhandled error')).slice(0, 1950); return JSON.stringify(isDiscord ? { content: msg } : { text: msg }); })() }}",
         "options": {
           "timeout": 15000
         }
       },
-      "id": "pl-ct-webhook",
-      "name": "Push Slack / Webhook Alert",
+      "id": "ct-node-notify-error",
+      "name": "Notify Failure Alert",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [
-        1220,
-        240
-      ]
+      "position": [-360, 660],
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
-    "Daily Biotech Catalyst Check": {
+    "Weekday UTC Schedule": {
       "main": [
         [
           {
-            "node": "Run Apify ClinicalTrials Biotech Diff",
+            "node": "Workflow Config",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Run Apify ClinicalTrials Biotech Diff": {
+    "Manual Test Run": {
       "main": [
         [
           {
-            "node": "High Priority Catalyst?",
+            "node": "Workflow Config",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "High Priority Catalyst?": {
+    "Workflow Config": {
       "main": [
         [
           {
-            "node": "Format Biotech Catalyst Alert",
+            "node": "Fetch Apify Clinical Trials",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Apify Clinical Trials": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate & Classify Catalysts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate & Classify Catalysts": {
+      "main": [
+        [
+          {
+            "node": "Route by Catalyst Tier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Catalyst Tier": {
+      "main": [
+        [
+          {
+            "node": "Build Critical Catalyst Alerts",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Check Ledger Toggle",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Notable Trial Digest",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Check Ledger Toggle",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Archive Routine Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Critical Catalyst Alerts": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Catalyst Alert",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Discord Catalyst Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Ledger Toggle": {
+      "main": [
+        [
+          {
+            "node": "Append Biotech Catalyst Ledger",
             "type": "main",
             "index": 0
           }
@@ -168,11 +645,11 @@
         []
       ]
     },
-    "Format Biotech Catalyst Alert": {
+    "Workflow Error Trigger": {
       "main": [
         [
           {
-            "node": "Push Slack / Webhook Alert",
+            "node": "Notify Failure Alert",
             "type": "main",
             "index": 0
           }
@@ -182,11 +659,14 @@
   },
   "active": false,
   "settings": {
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "timezone": "UTC",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "1",
+  "versionId": "2026-12-18-biotech-v2-pro",
   "meta": {
     "templateCredsSetupCompleted": false
   },
-  "tags": []
+  "pinData": {}
 }

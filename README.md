@@ -3,7 +3,7 @@
 [![CI](https://github.com/PastLiiight/clinicaltrials-biotech-n8n-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/PastLiiight/clinicaltrials-biotech-n8n-starter/actions/workflows/ci.yml)
 [![Daily Biotech Catalyst Snapshot](https://github.com/PastLiiight/clinicaltrials-biotech-n8n-starter/actions/workflows/daily-snapshot.yml/badge.svg)](https://github.com/PastLiiight/clinicaltrials-biotech-n8n-starter/actions/workflows/daily-snapshot.yml)
 
-Zero-dependency Python 3 CLI and ready-to-import 5-node n8n workflow template for monitoring U.S. **ClinicalTrials.gov v2** Phase 2/3 commercial pharma and biotech catalysts, trial completions, upcoming primary-completion readouts, clinical results postings, and trial terminations (`why_stopped`).
+Zero-dependency Python 3 CLI and ready-to-import 15-node production n8n workflow template (with 4 color-coded Sticky Notes) for monitoring U.S. **ClinicalTrials.gov v2** Phase 2/3 commercial pharma and biotech catalysts, trial completions, upcoming primary-completion readouts, clinical results postings, and trial terminations (`why_stopped`).
 
 - **Browse today's live 15-study Phase 2/3 biotech catalyst table:** [LIVE-BIOTECH-CATALYSTS.md](./LIVE-BIOTECH-CATALYSTS.md) *(auto-refreshed daily via GitHub Actions)*
 - **Run hosted on Apify Store:** [ClinicalTrials.gov Biotech & Pharma Trial Diff Monitor](https://apify.com/zhengheee/clinicaltrials-biotech-diff)
@@ -11,7 +11,7 @@ Zero-dependency Python 3 CLI and ready-to-import 5-node n8n workflow template fo
 
 ## What Is Included
 - **`fetch_trials.py`**: Pure Python 3 standard-library CLI (zero `pip install` needed) querying the official `https://clinicaltrials.gov/api/v2/studies` API with `INDUSTRY` Phase 2/3 defaults, catalyst signal tagging (`TRIAL_HALTED`, `PHASE3_LATE_STAGE`, `UPCOMING_READOUT_90D`, `RESULTS_RECENTLY_POSTED`, `LARGE_ENROLLMENT`), `HIGH` / `MEDIUM` / `LOW` priority scoring, and day-stable `snapshot_sha256` fingerprints.
-- **`n8n-biotech-catalyst-alert.json`**: 5-node n8n workflow template (`Daily Schedule -> Apify ClinicalTrials Biotech Diff -> IF signal_priority == "HIGH" -> Format Alert Code Node -> Slack / Webhook POST`) ready for one-click import.
+- **`n8n-biotech-catalyst-alert.json`**: 15-node production n8n workflow (+ 4 color-coded Sticky Notes) with weekday UTC + manual dual triggers, centralized `Workflow Config`, `nct_id + status + snapshot_sha256` deduplication, 3-tier Switch routing (`CRITICAL` Phase 3 halts/completions/endpoint changes, `NOTABLE` Phase 1/2 progress, `NO_CHANGE` quiet archive), parallel Slack Block Kit + Discord (`<=2000` char) alerts, Google Sheets research ledger, and dedicated Error Trigger alerts.
 - **Hosted Cloud Actor**: Run zero-maintenance daily biotech catalyst schedules, MCP AI agent lookups, or n8n pipelines on Apify (`128 MB` RAM, zero proxy cost) at [apify.com/zhengheee/clinicaltrials-biotech-diff](https://apify.com/zhengheee/clinicaltrials-biotech-diff).
 
 ## Quickstart (CLI)
@@ -91,14 +91,13 @@ python fetch_trials.py --days 30 --status TERMINATED,SUSPENDED,WITHDRAWN --only-
 }
 ```
 
-## n8n Workflow Import Guide
+## n8n Workflow Import Guide (15 Functional Nodes + 4 Sticky Notes)
 
 1. Open your n8n workspace and click **Workflows -> Import from File**, then select `n8n-biotech-catalyst-alert.json`.
-2. Configure two n8n environment variables:
-   - `APIFY_API_TOKEN`: Your Apify API token for calling the hosted [ClinicalTrials.gov Biotech & Pharma Trial Diff Monitor](https://apify.com/zhengheee/clinicaltrials-biotech-diff).
-   - `ALERT_WEBHOOK_URL`: Your Slack Incoming Webhook, Discord, Microsoft Teams, or internal investment/BD webhook URL.
-3. Optional: adjust the JSON request body inside **Run Apify ClinicalTrials Biotech Diff** to focus on a therapeutic area (`condition`, `intervention`, `sponsor`) or specific trial `statuses`.
-4. Click **Test Workflow** to verify live `HIGH` priority biotech catalyst alerts arrive in your channel, then toggle the workflow **Active** for automated daily monitoring.
+2. Attach an **HTTP Header Auth** credential (`Authorization: Bearer <APIFY_API_TOKEN>`) in **Fetch Apify Clinical Trials** to call the hosted [ClinicalTrials.gov Biotech & Pharma Trial Diff Monitor](https://apify.com/zhengheee/clinicaltrials-biotech-diff).
+3. Connect your **Slack** and **Google Sheets** credentials and set env vars `DISCORD_WEBHOOK_URL`, `ERROR_WEBHOOK_URL`, `SLACK_CHANNEL_ID`, and `BIOTECH_LEDGER_SHEET_ID`.
+4. Optional: customize `query` (`GLP-1 OR ADC OR bispecific OR CRISPR`), `condition`, `intervention`, `sponsor`, and `readout_critical_days` (default `90`) in the centralized **Workflow Config** node.
+5. Click **Manual Test Run** to verify `CRITICAL` Phase 3 alerts and Google Sheets research ledger rows, then toggle **Active** for weekday `11:00 UTC` automation.
 
 ## Data Sources & Compliance
 - Queries exclusively the public U.S. National Library of Medicine ClinicalTrials.gov v2 REST API (`https://clinicaltrials.gov/api/v2/studies`) with no login wall or API key required.
