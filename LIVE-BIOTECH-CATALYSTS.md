@@ -2,8 +2,8 @@
 
 Auto-updated daily snapshot of commercial industry-sponsored **Phase 2 and Phase 3** clinical trial updates, completions, upcoming primary-completion readouts, results postings, and trial halts directly from the official U.S. **ClinicalTrials.gov API v2**.
 
-- **Featured Trials:** `15` (`HIGH Priority`: `14`, `Phase 3`: `12`, `Halted`: `1`)
-- **Latest ClinicalTrials.gov Post Date:** `2026-12-18`
+- **Featured Trials:** `15` (`HIGH Priority`: `12`, `Phase 3`: `12`, `Halted`: `7`)
+- **Latest ClinicalTrials.gov Post Date:** `2026-12-21`
 - **Hosted Apify Actor (128 MB, Zero Proxy Cost, MCP & n8n Ready):** [apify.com/zhengheee/clinicaltrials-biotech-diff](https://apify.com/zhengheee/clinicaltrials-biotech-diff)
 - **Private Custom Biotech + SEC/FDA Catalyst Watchlists ($199/mo):** [pastlight.dev](https://pastlight.dev/)
 
@@ -11,21 +11,21 @@ Auto-updated daily snapshot of commercial industry-sponsored **Phase 2 and Phase
 
 | Priority | Study | Sponsor | Phase / Status | Condition / Signals | Primary Readout | Updated | SHA-256 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **HIGH** | [NCT05754957](https://clinicaltrials.gov/study/NCT05754957) | Janssen Research & Development, LLC | `P3` / COMPLETED | Acute Coronary Syndrome (PHASE3_LATE_STAGE, INDUSTRY_SPONSORED) | `2026-02-06` | `2026-12-18` | `9fb1f163febe` |
-| **HIGH** | [NCT01868061](https://clinicaltrials.gov/study/NCT01868061) | Hoffmann-La Roche | `P3` / COMPLETED | Asthma (PHASE3_LATE_STAGE, INDUSTRY_SPONSORED) | `2017-01-03` | `2026-12-18` | `389a67c9ddb9` |
-| **HIGH** | [NCT05519085](https://clinicaltrials.gov/study/NCT05519085) | Celgene | `P3` / RECRUITING | Relapsed or Refractory Multiple Myeloma (PHASE3_LATE_STAGE, IND… | `2027-01-10` | `2026-12-18` | `9dbda43fdc21` |
-| **HIGH** | [NCT04210115](https://clinicaltrials.gov/study/NCT04210115) | Merck Sharp & Dohme LLC | `P3` / COMPLETED | Esophageal Squamous Cell Carcinoma (ESCC) (PHASE3_LATE_STAGE, I… | `2026-01-21` | `2026-12-18` | `c9648b1f819d` |
-| **HIGH** | [NCT06741969](https://clinicaltrials.gov/study/NCT06741969) | Janssen Research & Development, LLC | `P3` / ACTIVE_NOT_RECRUI… | Sjogrens Syndrome (PHASE3_LATE_STAGE, INDUSTRY_SPONSORED) | `2027-02-04` | `2026-12-18` | `01d693912c1d` |
-| **HIGH** | [NCT02237950](https://clinicaltrials.gov/study/NCT02237950) | Starpharma Pty Ltd | `P3` / COMPLETED | Bacterial Vaginosis (PHASE3_LATE_STAGE, INDUSTRY_SPONSORED) | `2016-12-09` | `2026-12-18` | `64f7860c7377` |
-| **HIGH** | [NCT04658862](https://clinicaltrials.gov/study/NCT04658862) | Janssen Research & Development, LLC | `P3` / ACTIVE_NOT_RECRUI… | Urinary Bladder Neoplasms (PHASE3_LATE_STAGE, INDUSTRY_SPONSORE… | `2026-12-30` | `2026-12-18` | `3e6a4bdbb64d` |
-| **HIGH** | [NCT01941563](https://clinicaltrials.gov/study/NCT01941563) | Seikagaku Corporation | `P3` / COMPLETED | Intervertebral Disc Disease (PHASE3_LATE_STAGE, INDUSTRY_SPONSO… | `2015-11` | `2026-12-18` | `dad745e1e83e` |
-| **HIGH** | [NCT06297603](https://clinicaltrials.gov/study/NCT06297603) | Eli Lilly and Company | `P3` / COMPLETED | Type 2 Diabetes (PHASE3_LATE_STAGE, INDUSTRY_SPONSORED) | `2026-10-26` | `2026-12-18` | `e27925a5799e` |
-| **HIGH** | [NCT03519230](https://clinicaltrials.gov/study/NCT03519230) | BeiGene | `P3` / COMPLETED | Ovarian Cancer (PHASE3_LATE_STAGE, INDUSTRY_SPONSORED) | `2020-09-21` | `2026-12-18` | `466c9dda4383` |
-| **HIGH** | [NCT05083182](https://clinicaltrials.gov/study/NCT05083182) | Janssen Research & Development, LLC | `P3` / COMPLETED | Arthritis, Juvenile (PHASE3_LATE_STAGE, INDUSTRY_SPONSORED) | `2026-01-12` | `2026-12-18` | `3a5f5b2114e9` |
-| **HIGH** | [NCT05388760](https://clinicaltrials.gov/study/NCT05388760) | LEO Pharma | `P2` / COMPLETED | Atopic Dermatitis (PHASE2_MID_STAGE, INDUSTRY_SPONSORED) | `2023-10-20` | `2026-12-18` | `65e0fb2b0623` |
-| **HIGH** | [NCT04733040](https://clinicaltrials.gov/study/NCT04733040) | HI-Bio, A Biogen Company | `P2` / COMPLETED | Glomerulonephritis (PHASE2_MID_STAGE, INDUSTRY_SPONSORED) | `2023-12-14` | `2026-12-18` | `7de3ef0872c7` |
-| **HIGH** | [NCT06421636](https://clinicaltrials.gov/study/NCT06421636) | Regeneron Pharmaceuticals | `P2` / TERMINATED | Non-Transfusion Dependent Beta-Thalassemia (NTDT) — Stopped: Sp… | `2026-11-30` | `2026-12-18` | `5aaf8d18a938` |
-| **MEDIUM** | [NCT04882098](https://clinicaltrials.gov/study/NCT04882098) | Janssen Research & Development, LLC | `P3` / ACTIVE_NOT_RECRUI… | Arthritis, Psoriatic (PHASE3_LATE_STAGE, INDUSTRY_SPONSORED) | `2024-12-30` | `2026-12-18` | `122d85867edf` |
+| **HIGH** | [NCT02632409](https://clinicaltrials.gov/study/NCT02632409) | Bristol-Myers Squibb | `P3` / COMPLETED | Various Advanced Cancer (PHASE3_LATE_STAGE, INDUSTRY_SPONSORED) | `2020-07-17` | `2026-12-21` | `076c178fb78f` |
+| **HIGH** | [NCT05111626](https://clinicaltrials.gov/study/NCT05111626) | Amgen | `P3` / TERMINATED | Gastric Cancer — Stopped: Study was terminated by sponsor | `2025-10-14` | `2026-12-21` | `b2976d6d8699` |
+| **HIGH** | [NCT06206408](https://clinicaltrials.gov/study/NCT06206408) | Astellas Pharma Inc | `P3` / COMPLETED | Hot Flashes (PHASE3_LATE_STAGE, INDUSTRY_SPONSORED) | `2025-10-22` | `2026-12-21` | `1035d86e7780` |
+| **HIGH** | [NCT06079190](https://clinicaltrials.gov/study/NCT06079190) | GlaxoSmithKline | `P2` / TERMINATED | Alzheimer's Disease — Stopped: The study was terminated early d… | `2026-05-14` | `2026-12-21` | `a29162b291c7` |
+| **HIGH** | [NCT06647745](https://clinicaltrials.gov/study/NCT06647745) | THPharm Corp. | `P3` / ACTIVE_NOT_RECRUI… | Type 2 Diabetes (PHASE3_LATE_STAGE, INDUSTRY_SPONSORED) | `2027-01-27` | `2026-12-21` | `313d19aeefc8` |
+| **HIGH** | [NCT07655180](https://clinicaltrials.gov/study/NCT07655180) | Invivyd, Inc. | `P3` / COMPLETED | COVID-19 (PHASE3_LATE_STAGE, INDUSTRY_SPONSORED) | `2026-08-15` | `2026-12-21` | `2dd402c49537` |
+| **HIGH** | [NCT05864014](https://clinicaltrials.gov/study/NCT05864014) | Jiangsu HengRui Medicine Co., Ltd. | `P3` / COMPLETED | Chemotherapy-Induced Thrombocytopenia (PHASE3_LATE_STAGE, INDUS… | `2025-03-03` | `2026-12-21` | `c073877758b2` |
+| **HIGH** | [NCT04004065](https://clinicaltrials.gov/study/NCT04004065) | Sarepta Therapeutics, Inc. | `P2` / TERMINATED | Duchenne Muscular Dystrophy — Stopped: The study was terminated… | `2023-10-30` | `2026-12-21` | `f0f3bb02791c` |
+| **HIGH** | [NCT06587451](https://clinicaltrials.gov/study/NCT06587451) | Sandoz | `P3` / TERMINATED | Melanoma — Stopped: In light of the evolving regulatory landsca… | `2026-01-23` | `2026-12-21` | `e9577d941780` |
+| **HIGH** | [NCT05198557](https://clinicaltrials.gov/study/NCT05198557) | Tanabe Pharma Corporation | `P3` / TERMINATED | Systemic Sclerosis — Stopped: The study was terminated due to a… | `2025-07-30` | `2026-12-21` | `4d9d911232ad` |
+| **HIGH** | [NCT05244642](https://clinicaltrials.gov/study/NCT05244642) | Akeso | `P3` / TERMINATED | Hodgkin Disease Lymphoma — Stopped: The sponsor decided to clos… | `2026-11-03` | `2026-12-21` | `eb4f7e82f2df` |
+| **HIGH** | [NCT07722312](https://clinicaltrials.gov/study/NCT07722312) | Servier | `P1/P2` / WITHDRAWN | Relapsed or Refractory Acute Leukemia — Stopped: The Sponsor ha… | `2029-08-11` | `2026-12-21` | `441db73c48ad` |
+| **MEDIUM** | [NCT04988295](https://clinicaltrials.gov/study/NCT04988295) | Janssen Research & Development, LLC | `P3` / ACTIVE_NOT_RECRUI… | Carcinoma, Non-Small-Cell Lung (PHASE3_LATE_STAGE, INDUSTRY_SPO… | `2023-07-10` | `2026-12-21` | `13df244014b5` |
+| **MEDIUM** | [NCT07231419](https://clinicaltrials.gov/study/NCT07231419) | Vertex Pharmaceuticals Incorporated | `P3` / ACTIVE_NOT_RECRUI… | Diabetic Peripheral Neuropathic Pain (PHASE3_LATE_STAGE, INDUST… | `2027-04-06` | `2026-12-21` | `1a8928381804` |
+| **MEDIUM** | [NCT04647253](https://clinicaltrials.gov/study/NCT04647253) | Boston Scientific Corporation | `P3` / ACTIVE_NOT_RECRUI… | In-Stent Restenosis (PHASE3_LATE_STAGE, INDUSTRY_SPONSORED) | `2023-10-02` | `2026-12-21` | `253e7fa50229` |
 
 ---
 
