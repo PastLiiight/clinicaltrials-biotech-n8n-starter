@@ -2,8 +2,8 @@
 
 Auto-updated daily snapshot of commercial industry-sponsored **Phase 2 and Phase 3** clinical trial updates, completions, upcoming primary-completion readouts, results postings, and trial halts directly from the official U.S. **ClinicalTrials.gov API v2**.
 
-- **Featured Trials:** `15` (`HIGH Priority`: `11`, `Phase 3`: `7`, `Halted`: `5`)
-- **Latest ClinicalTrials.gov Post Date:** `2026-12-28`
+- **Featured Trials:** `15` (`HIGH Priority`: `15`, `Phase 3`: `13`, `Halted`: `1`)
+- **Latest ClinicalTrials.gov Post Date:** `2026-12-29`
 - **Hosted Apify Actor (128 MB, Zero Proxy Cost, MCP & n8n Ready):** [apify.com/zhengheee/clinicaltrials-biotech-diff](https://apify.com/zhengheee/clinicaltrials-biotech-diff)
 - **Private Custom Biotech + SEC/FDA Catalyst Watchlists ($199/mo):** [pastlight.dev](https://pastlight.dev/)
 
@@ -11,21 +11,21 @@ Auto-updated daily snapshot of commercial industry-sponsored **Phase 2 and Phase
 
 | Priority | Study | Sponsor | Phase / Status | Condition / Signals | Primary Readout | Updated | SHA-256 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **HIGH** | [NCT06066515](https://clinicaltrials.gov/study/NCT06066515) | Boehringer Ingelheim | `P3` / COMPLETED | Obesity (PHASE3_LATE_STAGE, INDUSTRY_SPONSORED) | `2025-12-02` | `2026-12-28` | `77d732318ba6` |
-| **HIGH** | [NCT03555422](https://clinicaltrials.gov/study/NCT03555422) | Karyopharm Therapeutics Inc | `P3` / COMPLETED | Endometrial Cancer (PHASE3_LATE_STAGE, INDUSTRY_SPONSORED) | `2022-01-22` | `2026-12-28` | `ffb346f317a1` |
-| **HIGH** | [NCT07832552](https://clinicaltrials.gov/study/NCT07832552) | Harrow Inc | `P3` / ENROLLING_BY_INVI… | Postoperative Ocular Inflammation (PHASE3_LATE_STAGE, INDUSTRY_… | `2027-03` | `2026-12-28` | `8db8609cd4b6` |
-| **HIGH** | [NCT04980495](https://clinicaltrials.gov/study/NCT04980495) | argenx | `P3` / COMPLETED | Generalized Myasthenia Gravis (PHASE3_LATE_STAGE, INDUSTRY_SPON… | `2023-08-24` | `2026-12-28` | `0d516666a89a` |
-| **HIGH** | [NCT05801146](https://clinicaltrials.gov/study/NCT05801146) | Hugel | `P3` / TERMINATED | Glabellar Lines — Stopped: Internal reasons | `2024-08-26` | `2026-12-28` | `e596788d4afe` |
-| **HIGH** | [NCT04745689](https://clinicaltrials.gov/study/NCT04745689) | AstraZeneca | `P2` / TERMINATED | Small-Cell Lung Cancer — Stopped: Study was terminated followin… | `2022-06-18` | `2026-12-28` | `2da7dd584622` |
-| **HIGH** | [NCT07161011](https://clinicaltrials.gov/study/NCT07161011) | IVIEW Therapeutics Inc. | `P2` / COMPLETED | Dry Eye (PHASE2_MID_STAGE, INDUSTRY_SPONSORED) | `2025-11-03` | `2026-12-28` | `d73cd76a8e99` |
-| **HIGH** | [NCT05980598](https://clinicaltrials.gov/study/NCT05980598) | Ascendis Pharma A/S | `P2` / TERMINATED | Head and Neck Neoplasms — Stopped: The Sponsor made the decisio… | `2025-03-28` | `2026-12-28` | `efe948ed527a` |
-| **HIGH** | [NCT06055439](https://clinicaltrials.gov/study/NCT06055439) | Chimeric Therapeutics | `P1/P2` / TERMINATED | Neuroendocrine Tumors — Stopped: Safety concerns | `2026-11-11` | `2026-12-28` | `c03b30627e00` |
-| **HIGH** | [NCT06057012](https://clinicaltrials.gov/study/NCT06057012) | Brii Biosciences Limited | `P2` / COMPLETED | Severe Postpartum Depression (PHASE2_MID_STAGE, INDUSTRY_SPONSO… | `2024-03-13` | `2026-12-28` | `aca1a42f8a00` |
-| **HIGH** | [NCT06385054](https://clinicaltrials.gov/study/NCT06385054) | Lallemand Health Solutions | `P2` / TERMINATED | Infantile Colic — Stopped: Recruitment difficulties | `2025-04-15` | `2026-12-28` | `6bca7d679d17` |
-| **MEDIUM** | [NCT06238622](https://clinicaltrials.gov/study/NCT06238622) | Boehringer Ingelheim | `P3` / ACTIVE_NOT_RECRUI… | Idiopathic Pulmonary Fibrosis (PHASE3_LATE_STAGE, INDUSTRY_SPON… | `2027-04-28` | `2026-12-28` | `3bbb4e2e9ede` |
-| **MEDIUM** | [NCT06907511](https://clinicaltrials.gov/study/NCT06907511) | Sanofi | `P1/P2` / COMPLETED | Pandemic Influenza Immunization (PHASE2_MID_STAGE, INDUSTRY_SPO… | `2026-12-11` | `2026-12-28` | `e0030cfe2364` |
-| **MEDIUM** | [NCT03600883](https://clinicaltrials.gov/study/NCT03600883) | Amgen | `P1/P2` / COMPLETED | KRAS p.G12C Mutant Advanced Solid Tumors (PHASE2_MID_STAGE, IND… | `2026-05-29` | `2026-12-28` | `743d35f065e1` |
-| **MEDIUM** | [NCT07386743](https://clinicaltrials.gov/study/NCT07386743) | Jiangsu Genscend Biopharmaceutical… | `P3` / ACTIVE_NOT_RECRUI… | Atopic Dermatitis (AD) (PHASE3_LATE_STAGE, INDUSTRY_SPONSORED) | `2027-04` | `2026-12-28` | `2671950848c3` |
+| **HIGH** | [NCT06694389](https://clinicaltrials.gov/study/NCT06694389) | ModernaTX, Inc. | `P3` / COMPLETED | COVID-19 (PHASE3_LATE_STAGE, INDUSTRY_SPONSORED) | `2025-11-17` | `2026-12-29` | `d8487815b3ce` |
+| **HIGH** | [NCT06693895](https://clinicaltrials.gov/study/NCT06693895) | GlaxoSmithKline | `P3` / ACTIVE_NOT_RECRUI… | Chickenpox (PHASE3_LATE_STAGE, INDUSTRY_SPONSORED) | `2027-03-19` | `2026-12-29` | `730bf6de13d4` |
+| **HIGH** | [NCT03703297](https://clinicaltrials.gov/study/NCT03703297) | AstraZeneca | `P3` / COMPLETED | Small Cell Lung Cancer (PHASE3_LATE_STAGE, INDUSTRY_SPONSORED) | `2024-01-15` | `2026-12-29` | `3de438e835b0` |
+| **HIGH** | [NCT04549116](https://clinicaltrials.gov/study/NCT04549116) | IBSA Institut Biochimique SA | `P3` / COMPLETED | Infertility (PHASE3_LATE_STAGE, INDUSTRY_SPONSORED) | `2026-01-20` | `2026-12-29` | `c83fe3b88921` |
+| **HIGH** | [NCT03631199](https://clinicaltrials.gov/study/NCT03631199) | Novartis Pharmaceuticals | `P3` / TERMINATED | Non-small Cell Lung Cancer — Stopped: Results of primary analys… | `2021-08-09` | `2026-12-29` | `2b96639681b4` |
+| **HIGH** | [NCT04795531](https://clinicaltrials.gov/study/NCT04795531) | Novo Nordisk A/S | `P3` / COMPLETED | Diabetes Mellitus, Type 2 (PHASE3_LATE_STAGE, INDUSTRY_SPONSORE… | `2022-06-23` | `2026-12-29` | `99381e7a8e1f` |
+| **HIGH** | [NCT02242942](https://clinicaltrials.gov/study/NCT02242942) | Hoffmann-La Roche | `P3` / COMPLETED | Lymphocytic Leukemia, Chronic (PHASE3_LATE_STAGE, INDUSTRY_SPON… | `2025-08-27` | `2026-12-29` | `1af63dd8143c` |
+| **HIGH** | [NCT04083599](https://clinicaltrials.gov/study/NCT04083599) | Genmab | `P1/P2` / COMPLETED | Malignant Solid Tumor (PHASE2_MID_STAGE, INDUSTRY_SPONSORED) | `2025-12-30` | `2026-12-29` | `905dcea3588b` |
+| **HIGH** | [NCT05053139](https://clinicaltrials.gov/study/NCT05053139) | Novo Nordisk A/S | `P3` / COMPLETED | Haemophilia A (PHASE3_LATE_STAGE, INDUSTRY_SPONSORED) | `2024-03-11` | `2026-12-29` | `a67713b6469b` |
+| **HIGH** | [NCT04768062](https://clinicaltrials.gov/study/NCT04768062) | NS Pharma, Inc. | `P3` / COMPLETED | Duchenne Muscular Dystrophy (PHASE3_LATE_STAGE, INDUSTRY_SPONSO… | `2025-11-03` | `2026-12-29` | `0429e222039f` |
+| **HIGH** | [NCT05306418](https://clinicaltrials.gov/study/NCT05306418) | Novo Nordisk A/S | `P3` / COMPLETED | Haemophilia A With or Without Inhibitors (PHASE3_LATE_STAGE, IN… | `2024-11-13` | `2026-12-29` | `78964a4421d7` |
+| **HIGH** | [NCT05414175](https://clinicaltrials.gov/study/NCT05414175) | Bristol-Myers Squibb | `P3` / COMPLETED | Cardiomyopathy, Hypertrophic Obstructive (PHASE3_LATE_STAGE, IN… | `2023-11-27` | `2026-12-29` | `5b528331edd2` |
+| **HIGH** | [NCT04889430](https://clinicaltrials.gov/study/NCT04889430) | Novartis Pharmaceuticals | `P3` / COMPLETED | Atypical Hemolytic Uremic Syndrome (PHASE3_LATE_STAGE, INDUSTRY… | `2026-04-11` | `2026-12-29` | `cf65d1549f1f` |
+| **HIGH** | [NCT04773782](https://clinicaltrials.gov/study/NCT04773782) | Blueprint Medicines, a Sanofi Compa… | `P1/P2` / COMPLETED | Solid Tumor, Unspecified, Child (PHASE2_MID_STAGE, INDUSTRY_SPO… | `2025-11-21` | `2026-12-29` | `fe220f92dd6b` |
+| **HIGH** | [NCT05673902](https://clinicaltrials.gov/study/NCT05673902) | R-Pharm International, LLC | `P3` / COMPLETED | Idiopathic Recurrent Pericarditis (PHASE3_LATE_STAGE, INDUSTRY_… | `2024-07-11` | `2026-12-29` | `e70252de9be6` |
 
 ---
 
